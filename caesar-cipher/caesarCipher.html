@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Caesar Cipher</title>
+  <link rel="stylesheet" href="caesarCipher.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Network Security Lab Task</h1>
+    <h2>Shift / Caesar Cipher</h2>
+    <label for="mode">Choose Mode:</label>
+    <select id="mode">
+      <option value="encrypt">Encryption</option>
+      <option value="decrypt">Decryption</option>
+    </select>
+    <label for="text">Enter Plain Text:</label>
+    <input type="text" id="text" placeholder="Enter your text here">
+    <button onclick="processText()">Run</button>
+    <div id="output"></div>
+  </div>
+  <script src="caesarCipher.js"></script>
+</body>
+</html>

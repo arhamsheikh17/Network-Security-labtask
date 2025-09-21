@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixed One-Time Pad Cipher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .process-display {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .process-step {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .step-content {
+            font-family: monospace;
+            background: #f1f3f4;
+            padding: 8px;
+            border-radius: 4px;
+            word-break: break-all;
+        }
+
+        .result {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Fixed One-Time Pad Cipher</h1>
+        
+        <div class="warning">
+            <strong>Note:</strong> This tool only processes alphabetic characters (A-Z). Non-alphabetic characters will be ignored.
+        </div>
+
+        <div class="input-group">
+            <label for="inputText">Input Text:</label>
+            <textarea id="inputText" placeholder="Enter your message here (letters only)..." rows="3">HELLO</textarea>
+        </div>
+
+        <div class="input-group">
+            <label for="key">Key (Optional - leave blank to auto-generate):</label>
+            <textarea id="key" placeholder="Enter key or leave blank for random generation..." rows="2">XMCKL</textarea>
+        </div>
+
+        <div class="button-group">
+            <button onclick="encrypt()">🔒 Encrypt</button>
+            <button onclick="decrypt()">🔓 Decrypt</button>
+            <button onclick="generateRandomKey()">🎲 Generate Random Key</button>
+            <button onclick="clearAll()">🗑️ Clear All</button>
+        </div>
+
+        <div id="processDisplay" class="process-display" style="display: none;">
+            <h3>Process Steps:</h3>
+            <div id="processSteps"></div>
+        </div>
+
+        <div class="input-group">
+            <label for="result">Result:</label>
+            <textarea id="result" readonly rows="3"></textarea>
+        </div>
+    </div>
+
+    <script>
+        // Character to number mapping (A=0, B=1, ..., Z=25)
+        function charToNum(char) {
+            return char.toUpperCase().charCodeAt(0) - 65;
+        }
+
+        // Number to character mapping (0=A, 1=B, ..., 25=Z)
+        function numToChar(num) {
+            return String.fromCharCode((num % 26) + 65);
+        }
+
+        // Filter and convert text to uppercase letters only
+        function filterText(text) {
+            return text.toUpperCase().replace(/[^A-Z]/g, '');
+        }
+
+        // Generate random key of specified length
+        function generateKey(length) {
+            let key = '';
+            for (let i = 0; i < length; i++) {
+                key += numToChar(Math.floor(Math.random() * 26));
+            }
+            return key;
+        }
+
+        // Display process steps
+        function displayProcess(steps) {
+            const processDiv = document.getElementById('processDisplay');
+            const stepsDiv = document.getElementById('processSteps');
+            
+            stepsDiv.innerHTML = '';
+            steps.forEach(step => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'process-step';
+                stepDiv.innerHTML = `
+                    <div class="step-title">${step.title}</div>
+                    <div class="step-content">${step.content}</div>
+                `;
+                stepsDiv.appendChild(stepDiv);
+            });
+            
+            processDiv.style.display = 'block';
+        }
+
+        function encrypt() {
+            const inputText = document.getElementById('inputText').value;
+            const keyInput = document.getElementById('key').value;
+            
+            if (!inputText.trim()) {
+                alert('Please enter some text to encrypt!');
+                return;
+            }
+
+            // Filter to letters only
+            const plaintext = filterText(inputText);
+            if (plaintext.length === 0) {
+                alert('No valid letters found in the input text!');
+                return;
+            }
+
+            // Generate or use provided key
+            let key = filterText(keyInput);
+            if (key.length === 0 || key.length < plaintext.length) {
+                key = generateKey(plaintext.length);
+                document.getElementById('key').value = key;
+            } else {
+                key = key.substring(0, plaintext.length);
+            }
+
+            const steps = [];
+            let ciphertext = '';
+            
+            // Convert plaintext to numbers
+            const plaintextNums = [];
+            for (let i = 0; i < plaintext.length; i++) {
+                plaintextNums.push(charToNum(plaintext[i]));
+            }
+            
+            // Convert key to numbers
+            const keyNums = [];
+            for (let i = 0; i < key.length; i++) {
+                keyNums.push(charToNum(key[i]));
+            }
+            
+            steps.push({
+                title: "1. Input Processing",
+                content: `Plaintext: ${plaintext}\nKey: ${key}`
+            });
+            
+            steps.push({
+                title: "2. Character to Number Conversion",
+                content: `Plaintext numbers: [${plaintextNums.join(', ')}]\nKey numbers: [${keyNums.join(', ')}]`
+            });
+
+            // Perform addition
+            const additionResults = [];
+            for (let i = 0; i < plaintext.length; i++) {
+                additionResults.push(plaintextNums[i] + keyNums[i]);
+            }
+            
+            steps.push({
+                title: "3. Addition (Plaintext + Key)",
+                content: `Results: [${additionResults.join(', ')}]`
+            });
+
+            // Perform modulo operation (subtract 26 if >= 26)
+            const finalNums = [];
+            const moduloDetails = [];
+            for (let i = 0; i < additionResults.length; i++) {
+                if (additionResults[i] >= 26) {
+                    finalNums.push(additionResults[i] % 26);
+                    moduloDetails.push(`${additionResults[i]} mod 26 = ${finalNums[i]}`);
+                } else {
+                    finalNums.push(additionResults[i]);
+                    moduloDetails.push(`${additionResults[i]} (no change)`);
+                }
+            }
+            
+            steps.push({
+                title: "4. Modulo 26 Operation",
+                content: moduloDetails.join('\n')
+            });
+
+            // Convert back to characters
+            for (let i = 0; i < finalNums.length; i++) {
+                ciphertext += numToChar(finalNums[i]);
+            }
+            
+            steps.push({
+                title: "5. Final Number to Character Conversion",
+                content: `Final numbers: [${finalNums.join(', ')}]\nCiphertext: ${ciphertext}`
+            });
+
+            displayProcess(steps);
+            document.getElementById('result').value = ciphertext;
+            document.getElementById('inputText').value = ciphertext;
+        }
+
+        function decrypt() {
+            const inputText = document.getElementById('inputText').value;
+            const keyInput = document.getElementById('key').value;
+            
+            if (!inputText.trim()) {
+                alert('Please enter some text to decrypt!');
+                return;
+            }
+            
+            if (!keyInput.trim()) {
+                alert('Please enter the key for decryption!');
+                return;
+            }
+
+            // Filter to letters only
+            const ciphertext = filterText(inputText);
+            const key = filterText(keyInput);
+            
+            if (ciphertext.length === 0) {
+                alert('No valid letters found in the input text!');
+                return;
+            }
+            
+            if (key.length < ciphertext.length) {
+                alert('Key must be at least as long as the text to decrypt!');
+                return;
+            }
+
+            const steps = [];
+            let plaintext = '';
+            
+            // Convert ciphertext to numbers
+            const ciphertextNums = [];
+            for (let i = 0; i < ciphertext.length; i++) {
+                ciphertextNums.push(charToNum(ciphertext[i]));
+            }
+            
+            // Convert key to numbers
+            const keyNums = [];
+            for (let i = 0; i < ciphertext.length; i++) {
+                keyNums.push(charToNum(key[i]));
+            }
+            
+            steps.push({
+                title: "1. Input Processing",
+                content: `Ciphertext: ${ciphertext}\nKey: ${key.substring(0, ciphertext.length)}`
+            });
+            
+            steps.push({
+                title: "2. Character to Number Conversion",
+                content: `Ciphertext numbers: [${ciphertextNums.join(', ')}]\nKey numbers: [${keyNums.join(', ')}]`
+            });
+
+            // Perform subtraction with modulo - FIXED THIS PART
+            const finalNums = [];
+            const subtractionDetails = [];
+            for (let i = 0; i < ciphertext.length; i++) {
+                let result = ciphertextNums[i] - keyNums[i];
+                // Ensure result is positive using modulo 26
+                result = ((result % 26) + 26) % 26;
+                subtractionDetails.push(`${ciphertextNums[i]} - ${keyNums[i]} = ${result} (mod 26)`);
+                finalNums.push(result);
+            }
+            
+            steps.push({
+                title: "3. Subtraction (Ciphertext - Key) mod 26",
+                content: subtractionDetails.join('\n')
+            });
+
+            // Convert back to characters
+            for (let i = 0; i < finalNums.length; i++) {
+                plaintext += numToChar(finalNums[i]);
+            }
+            
+            steps.push({
+                title: "4. Final Number to Character Conversion",
+                content: `Final numbers: [${finalNums.join(', ')}]\nPlaintext: ${plaintext}`
+            });
+
+            displayProcess(steps);
+            document.getElementById('result').value = plaintext;
+            document.getElementById('inputText').value = plaintext;
+        }
+
+        function generateRandomKey() {
+            const inputText = document.getElementById('inputText').value;
+            const inputTextFiltered = filterText(inputText);
+            
+            if (inputTextFiltered.length === 0) {
+                alert('Please enter some text first to generate a key of appropriate length!');
+                return;
+            }
+            
+            const key = generateKey(inputTextFiltered.length);
+            document.getElementById('key').value = key;
+        }
+
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('key').value = '';
+            document.getElementById('result').value = '';
+            document.getElementById('processDisplay').style.display = 'none';
+        }
+
+        // Auto-resize textareas
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        });
+    </script>
+</body>
+</html>

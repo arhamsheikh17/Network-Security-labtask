@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rail Fence Cipher</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .description {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #encrypt-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        #encrypt-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        #decrypt-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        #decrypt-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        #clear-btn {
+            background-color: #7f8c8d;
+            color: white;
+        }
+        
+        #clear-btn:hover {
+            background-color: #636e72;
+        }
+        
+        .result {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .result h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        #result-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            word-break: break-word;
+            padding: 10px;
+            background-color: #e8f4fc;
+            border-radius: 5px;
+        }
+        
+        .visualization {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .visualization h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        #rails-visualization {
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+            padding: 10px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff4e6;
+            border-radius: 8px;
+            border-left: 5px solid #ffa94d;
+        }
+        
+        .instructions h3 {
+            color: #d35400;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Rail Fence Cipher</h1>
+        <p class="description">
+            The Rail Fence Cipher is a transposition cipher that writes the plaintext in a zigzag pattern 
+            across multiple "rails" (lines), then reads off the ciphertext by rows.
+        </p>
+        
+        <div class="input-group">
+            <label for="rails">Number of Rails:</label>
+            <input type="number" id="rails" min="2" max="20" value="3">
+        </div>
+        
+        <div class="input-group">
+            <label for="input-text">Input Text:</label>
+            <textarea id="input-text" placeholder="Enter text to encrypt or decrypt">Hello World this is Rail Fence Cipher</textarea>
+        </div>
+        
+        <div class="btn-group">
+            <button id="encrypt-btn">Encrypt</button>
+            <button id="decrypt-btn">Decrypt</button>
+            <button id="clear-btn">Clear</button>
+        </div>
+        
+        <div class="result">
+            <h3>Result:</h3>
+            <div id="result-text">Your result will appear here...</div>
+        </div>
+        
+        <div class="visualization">
+            <h3>Rail Visualization:</h3>
+            <div id="rails-visualization">Visualization will appear here...</div>
+        </div>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const railsInput = document.getElementById('rails');
+            const inputText = document.getElementById('input-text');
+            const encryptBtn = document.getElementById('encrypt-btn');
+            const decryptBtn = document.getElementById('decrypt-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const resultText = document.getElementById('result-text');
+            const railsVisualization = document.getElementById('rails-visualization');
+            
+            // Encrypt function using array of strings approach
+            function encryptRailFence(text, numRails) {
+                // Remove spaces and convert to uppercase
+                text = text.replace(/\s+/g, '').toUpperCase();
+                if (numRails <= 1) return text;
+                
+                // Create an array of empty strings for each rail
+                const rails = new Array(numRails).fill().map(() => []);
+                
+                let currentRail = 0;
+                let direction = 1; // 1 for down, -1 for up
+                
+                // Create visualization array
+                const vizArray = new Array(numRails).fill().map(() => []);
+                
+                for (let i = 0; i < text.length; i++) {
+                    // Add character to current rail
+                    rails[currentRail].push(text[i]);
+                    
+                    // For visualization, create a row with characters at the right position
+                    for (let r = 0; r < numRails; r++) {
+                        if (r === currentRail) {
+                            vizArray[r].push(text[i]);
+                        } else {
+                            vizArray[r].push('.');
+                        }
+                    }
+                    
+                    // Change direction if at top or bottom rail
+                    if (currentRail === 0) {
+                        direction = 1;
+                    } else if (currentRail === numRails - 1) {
+                        direction = -1;
+                    }
+                    
+                    // Move to the next rail
+                    currentRail += direction;
+                }
+                
+                // Generate visualization text
+                let vizText = '';
+                for (let r = 0; r < numRails; r++) {
+                    vizText += `Rail ${r + 1}: ${vizArray[r].join(' ')}\n`;
+                }
+                railsVisualization.textContent = vizText;
+                
+                // Combine all rails to form ciphertext
+                return rails.map(rail => rail.join('')).join('');
+            }
+            
+            // Decrypt function using array of strings approach
+            function decryptRailFence(ciphertext, numRails) {
+                // Remove spaces and convert to uppercase
+                ciphertext = ciphertext.replace(/\s+/g, '').toUpperCase();
+                if (numRails <= 1) return ciphertext;
+                
+                // Create an array of empty arrays for each rail
+                const rails = new Array(numRails).fill().map(() => []);
+                
+                // Calculate the length of each rail
+                const cycleLength = 2 * (numRails - 1);
+                const fullCycles = Math.floor(ciphertext.length / cycleLength);
+                const remainder = ciphertext.length % cycleLength;
+                
+                const railLengths = new Array(numRails).fill(0);
+                
+                // Top rail
+                railLengths[0] = fullCycles;
+                if (remainder > 0) railLengths[0]++;
+                
+                // Middle rails
+                for (let r = 1; r < numRails - 1; r++) {
+                    railLengths[r] = 2 * fullCycles;
+                    if (remainder > r) railLengths[r]++;
+                    if (remainder > cycleLength - r) railLengths[r]++;
+                }
+                
+                // Bottom rail
+                railLengths[numRails - 1] = fullCycles;
+                if (remainder >= numRails) railLengths[numRails - 1]++;
+                
+                // Distribute ciphertext to rails
+                let index = 0;
+                for (let r = 0; r < numRails; r++) {
+                    rails[r] = ciphertext.substring(index, index + railLengths[r]).split('');
+                    index += railLengths[r];
+                }
+                
+                // Reconstruct the plaintext by reading in zigzag
+                let plaintext = '';
+                let currentRail = 0;
+                let direction = 1;
+                const railPointers = new Array(numRails).fill(0);
+                
+                for (let i = 0; i < ciphertext.length; i++) {
+                    plaintext += rails[currentRail][railPointers[currentRail]];
+                    railPointers[currentRail]++;
+                    
+                    if (currentRail === 0) {
+                        direction = 1;
+                    } else if (currentRail === numRails - 1) {
+                        direction = -1;
+                    }
+                    
+                    currentRail += direction;
+                }
+                
+                return plaintext;
+            }
+            
+            // Event listeners
+            encryptBtn.addEventListener('click', function() {
+                const text = inputText.value.trim();
+                const numRails = parseInt(railsInput.value);
+                
+                if (!text) {
+                    resultText.textContent = 'Please enter some text to encrypt.';
+                    return;
+                }
+                
+                if (numRails < 2 || numRails > 20) {
+                    resultText.textContent = 'Please enter a number of rails between 2 and 20.';
+                    return;
+                }
+                
+                const encrypted = encryptRailFence(text, numRails);
+                resultText.textContent = encrypted;
+            });
+            
+            decryptBtn.addEventListener('click', function() {
+                const text = inputText.value.trim();
+                const numRails = parseInt(railsInput.value);
+                
+                if (!text) {
+                    resultText.textContent = 'Please enter some text to decrypt.';
+                    return;
+                }
+                
+                if (numRails < 2 || numRails > 20) {
+                    resultText.textContent = 'Please enter a number of rails between 2 and 20.';
+                    return;
+                }
+                
+                const decrypted = decryptRailFence(text, numRails);
+                resultText.textContent = decrypted;
+                
+                // For decryption, we can't visualize the original encryption process
+                railsVisualization.textContent = "Visualization not available for decryption.";
+            });
+            
+            clearBtn.addEventListener('click', function() {
+                inputText.value = '';
+                resultText.textContent = 'Your result will appear here...';
+                railsVisualization.textContent = 'Visualization will appear here...';
+            });
+            
+            // Initialize with an example
+            encryptBtn.click();
+        });
+    </script>
+</body>
+</html>
